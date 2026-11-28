@@ -9,8 +9,9 @@ Villager Brain Config is a lightweight Minecraft mod that gives server owners, m
 - **Custom block malus values**: Assign movement penalties to any block (e.g., water = 10.0, path = 0.0, soul sand = 4.0)
 - **Profession configs**: Create different malus behaviors for different villager professions
 - **Cross-mod compatibility**: The mod should work with any modded or vanilla villager professions
-- **Simple JSON config system**: Easy to edit, reload, and distribute with modpacks
-- **Server-side only**: No need for clients to install it
+- **Simple JSON config system**: Easy to edit, back up, and distribute with modpacks, plus an in-game YACL screen on the client
+- **In-game config screen**: Opened from the NeoForge mod list through `IConfigScreenFactory`, requires YACL 3.8.1+ on the client
+- **Server-side gameplay**: YACL is only needed on the client for the config screen
 
 ## Planned Features
 
@@ -21,7 +22,9 @@ Villager Brain Config is a lightweight Minecraft mod that gives server owners, m
 ## Compatibility
 
 - Minecraft 1.21.1 on NeoForge
-- Server-side only, works with modded villager professions and any modded blocks or tags
+- Gameplay is server-side and works with modded villager professions and any modded blocks or tags
+- The in-game config screen is client-side and requires YetAnotherConfigLib 3.8.1+; a dedicated server does not need YACL
+- Editing the JSON or saving the screen requires a full game or server restart
 
 ---
 

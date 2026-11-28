@@ -8,8 +8,10 @@ import net.minecraft.core.RegistryAccess;
 import java.io.IOException;
 import java.io.Reader;
 import java.io.Writer;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -17,21 +19,30 @@ import static joshie.vbc.VillagerBrainConfig.LOGGER;
 
 public class ConfigManager {
     public static final Path CONFIG_PATH = Path.of("config/villager_brain_config.json");
-    public static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+    public static final Gson GSON = new GsonBuilder().setPrettyPrinting().setLenient().create();
+    private static final String HEADER = """
+            // Villager Brain Config
+            // Changes require a full game or server restart to take effect.
+            // walk_on is the block below the node, walk_through is the block at the node.
+            // Values are pathfinding penalties; -1 blocks the node.
+            // Keys accept namespace:path or #namespace:tag.
+            """;
     public static ModConfig CONFIG = new ModConfig();
 
 
     public static void loadConfig() {
         if (Files.exists(CONFIG_PATH)) {
-            try (Reader reader = Files.newBufferedReader(CONFIG_PATH)) {
-                CONFIG = GSON.fromJson(reader, ModConfig.class);
-
-                if (CONFIG.professions == null) {
-                    CONFIG.professions = new HashMap<>();
+            try (Reader reader = Files.newBufferedReader(CONFIG_PATH, StandardCharsets.UTF_8)) {
+                ModConfig loaded = GSON.fromJson(reader, ModConfig.class);
+                if (loaded != null) {
+                    CONFIG = loaded;
+                    normalize(CONFIG);
+                    ensureHeader();
+                } else {
+                    LOGGER.warn("Config file is empty, keeping the previous values");
                 }
-
             } catch (IOException | JsonSyntaxException e) {
-                e.printStackTrace();
+                LOGGER.error("Could not read the config file, keeping the previous values", e);
             }
         } else {
             generateDefaultConfig();
@@ -42,9 +53,7 @@ public class ConfigManager {
     }
 
     public static void rebuild(RegistryAccess registryAccess) {
-        if (CONFIG.professions == null) {
-            CONFIG.professions = new HashMap<>();
-        }
+        normalize(CONFIG);
         FlatPenaltyCache.rebuild(registryAccess);
     }
 
@@ -59,10 +68,66 @@ public class ConfigManager {
     }
 
     public static void saveConfig() {
-        try (Writer writer = Files.newBufferedWriter(CONFIG_PATH)) {
-            GSON.toJson(CONFIG, writer);
+        saveConfig(CONFIG);
+    }
+
+    public static boolean saveConfig(ModConfig config) {
+        try (Writer writer = Files.newBufferedWriter(CONFIG_PATH, StandardCharsets.UTF_8)) {
+            writer.write(HEADER);
+            GSON.toJson(config, writer);
+            return true;
         } catch (IOException e) {
-            e.printStackTrace();
+            LOGGER.error("Could not save the config file", e);
+            return false;
+        }
+    }
+
+    public static ModConfig loadForEditing() {
+        if (Files.exists(CONFIG_PATH)) {
+            try (Reader reader = Files.newBufferedReader(CONFIG_PATH, StandardCharsets.UTF_8)) {
+                ModConfig loaded = GSON.fromJson(reader, ModConfig.class);
+                if (loaded != null) {
+                    normalize(loaded);
+                    return loaded;
+                }
+            } catch (IOException | JsonSyntaxException e) {
+                LOGGER.error("Could not read the config file for editing", e);
+            }
+        }
+        return copyOf(CONFIG);
+    }
+
+    public static ModConfig copyOf(ModConfig config) {
+        ModConfig copy = GSON.fromJson(GSON.toJson(config), ModConfig.class);
+        if (copy == null) {
+            copy = new ModConfig();
+        }
+        normalize(copy);
+        return copy;
+    }
+
+    private static void normalize(ModConfig config) {
+        if (config.walkOnBlockPenalties == null) config.walkOnBlockPenalties = new HashMap<>();
+        if (config.walkThroughBlockPenalties == null) config.walkThroughBlockPenalties = new HashMap<>();
+        if (config.actionsPenalties == null) config.actionsPenalties = new HashMap<>();
+        if (config.professions == null) config.professions = new HashMap<>();
+        if (config.avoids == null) config.avoids = new ArrayList<>();
+        for (Map.Entry<String, ModConfig> entry : config.professions.entrySet()) {
+            if (entry.getValue() == null) {
+                entry.setValue(new ModConfig());
+            }
+            normalize(entry.getValue());
+        }
+    }
+
+    private static void ensureHeader() {
+        try {
+            String text = Files.readString(CONFIG_PATH, StandardCharsets.UTF_8);
+            if (!text.stripLeading().startsWith("//")) {
+                Files.writeString(CONFIG_PATH, HEADER + text, StandardCharsets.UTF_8);
+            }
+        } catch (IOException e) {
+            LOGGER.warn("Could not add the config header", e);
         }
     }
 

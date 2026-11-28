@@ -1,11 +1,13 @@
 package joshie.vbc;
 
+import joshie.vbc.client.ClientConfigScreen;
 import joshie.vbc.config.ConfigManager;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.TagsUpdatedEvent;
@@ -26,6 +28,9 @@ public class VillagerBrainConfig {
 
     public VillagerBrainConfig(IEventBus modEventBus, ModContainer modContainer) {
         modEventBus.addListener(this::commonSetup);
+        if (FMLEnvironment.dist.isClient()) {
+            ClientConfigScreen.register(modContainer);
+        }
 
         NeoForge.EVENT_BUS.register(this);
     }

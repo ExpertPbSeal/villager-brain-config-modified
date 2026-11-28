@@ -3,6 +3,18 @@ plugins {
 	id("net.neoforged.moddev") version "2.0.148"
 }
 
+repositories {
+    maven("https://maven.isxander.dev/releases") {
+        name = "Xander Maven"
+    }
+}
+
+dependencies {
+    implementation("dev.isxander:yet-another-config-lib:${property("yacl_version")}") {
+        isTransitive = false
+    }
+}
+
 version = "${property("mod.version")}-1.21.1"
 group = property("mod.group") as String
 

@@ -1,4 +1,11 @@
 ## Unreleased
+- New in-game YACL config screen registered through `IConfigScreenFactory`, covering the scalar settings, the global block tables, the action table, the avoids and one button per registered villager profession that opens its own second level page
+- Every table row is a single entry with the key and the value side by side, avoids add a radius column, and the last cell of a row removes it
+- The profession page follows the layout YACL itself uses for detail pages, so the main screen keeps three flat tabs
+- The config file now starts with `//` comments and keeps the full game or server restart requirement visible next to the data
+- Saving the screen writes the file and YACL shows a restart prompt; the running session keeps the values loaded at startup
+- YetAnotherConfigLib 3.8.1+ is a client-side dependency, gameplay stays server-side and the dedicated server does not need YACL
+- Profession categories are generated from `BuiltInRegistries.VILLAGER_PROFESSION`, config-only profession ids still appear and an empty profession is not written back
 - Tag entries such as `#minecraft:planks` and `#c:villager_job_sites` now apply, a tag that matches no block is logged once and ignored
 - Negative tag values are honoured, `-1` always means blocked and no longer doubles as a missing value
 - `default` inside a profession table is ignored with a single log line, generated configs no longer contain it, use the top level `default` instead
