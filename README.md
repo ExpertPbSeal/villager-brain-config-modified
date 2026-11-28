@@ -31,3 +31,9 @@ Villager Brain Config is a lightweight Minecraft mod that gives server owners, m
 ## Wiki
 
 Accesss the wiki [here](https://github.com/joshie-app/villager-brain-config/wiki)
+
+---
+
+## Secondary Modification Disclaimer
+
+Code operation mainly conducted by Deepdeep. Please avoid this repo if you have concerns about AI-generated contents.
