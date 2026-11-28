@@ -31,7 +31,10 @@ public final class RowOption extends OptionImpl<Row> {
 
         private RowStateManager(Row row) {
             this.row = row;
-            this.fields = row.parts().stream().filter(part -> !(part instanceof ButtonOption)).toList();
+            this.fields = row.slots().stream()
+                    .<Option<?>>map(Row.Slot::option)
+                    .filter(option -> !(option instanceof ButtonOption))
+                    .toList();
             for (Option<?> field : fields) {
                 field.stateManager().addListener((oldValue, newValue) -> fire());
             }
@@ -40,7 +43,7 @@ public final class RowOption extends OptionImpl<Row> {
         @Override
         public void set(Row value) {
             Validate.notNull(value, "`value` cannot be null");
-            Validate.isTrue(value.parts().equals(row.parts()), "A row cannot replace its parts");
+            Validate.isTrue(value.slots().equals(row.slots()), "A row cannot replace its slots");
             fire();
         }
 

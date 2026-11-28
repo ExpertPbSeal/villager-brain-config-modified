@@ -34,6 +34,12 @@ import java.util.function.Supplier;
 import static joshie.vbc.VillagerBrainConfig.LOGGER;
 
 public final class ClientConfigScreen {
+    private static final String COLUMN_KEY = "villager_brain_config.config.table.key";
+    private static final String COLUMN_VALUE = "villager_brain_config.config.table.value";
+    private static final String COLUMN_BLOCK = "villager_brain_config.config.table.block";
+    private static final String COLUMN_RADIUS = "villager_brain_config.config.table.radius";
+    private static final String COLUMN_PENALTY = "villager_brain_config.config.table.penalty";
+
     private static boolean lastSaveWrote;
     private static final OptionFlag RESTART = client -> {
         if (lastSaveWrote) {
@@ -180,6 +186,7 @@ public final class ClientConfigScreen {
         OptionGroup.Builder group = OptionGroup.createBuilder()
                 .name(Component.translatable(nameKey))
                 .description(OptionDescription.of(Component.translatable(descriptionKey)));
+        group.option(headerRow(Row.wide(label(COLUMN_KEY)), Row.narrow(label(COLUMN_VALUE))));
         for (PenaltyDraft entry : entries) {
             group.option(penaltyRow(entry, entries, screenBuilder));
         }
@@ -192,6 +199,8 @@ public final class ClientConfigScreen {
         OptionGroup.Builder group = OptionGroup.createBuilder()
                 .name(Component.translatable(nameKey))
                 .description(OptionDescription.of(Component.translatable(descriptionKey)));
+        group.option(headerRow(Row.wide(label(COLUMN_BLOCK)), Row.narrow(label(COLUMN_RADIUS)),
+                Row.narrow(label(COLUMN_PENALTY))));
         for (AvoidDraft entry : entries) {
             group.option(avoidRow(entry, entries, screenBuilder));
         }
@@ -199,24 +208,29 @@ public final class ClientConfigScreen {
         return group.build();
     }
 
+    private static Option<Row> headerRow(Row.Slot... columns) {
+        List<Row.Slot> slots = new ArrayList<>(List.of(columns));
+        slots.add(Row.fixed(LabelOption.create(Component.empty())));
+        return RowOption.create(new Row(slots));
+    }
+
+    private static LabelOption label(String labelKey) {
+        return LabelOption.create(Component.translatable(labelKey).withStyle(ChatFormatting.GRAY));
+    }
+
     private static Option<Row> penaltyRow(PenaltyDraft entry, List<PenaltyDraft> entries, Supplier<Screen> screenBuilder) {
-        Option<String> key = textOption("villager_brain_config.config.table.key",
-                entry.key(), entry::key, entry::key);
-        Option<String> value = textOption("villager_brain_config.config.table.value",
-                entry.value(), entry::value, entry::value);
+        Option<String> key = textOption(COLUMN_KEY, entry.key(), entry::key, entry::key);
+        Option<String> value = textOption(COLUMN_VALUE, entry.value(), entry::value, entry::value);
         ButtonOption remove = removeButton(() -> entries.remove(entry), screenBuilder);
-        return RowOption.create(Row.of(key, value, remove), RESTART);
+        return RowOption.create(Row.of(Row.wide(key), Row.narrow(value), Row.fixed(remove)), RESTART);
     }
 
     private static Option<Row> avoidRow(AvoidDraft entry, List<AvoidDraft> entries, Supplier<Screen> screenBuilder) {
-        Option<String> block = textOption("villager_brain_config.config.table.block",
-                entry.block(), entry::block, entry::block);
-        Option<String> radius = textOption("villager_brain_config.config.table.radius",
-                entry.radius(), entry::radius, entry::radius);
-        Option<String> penalty = textOption("villager_brain_config.config.table.penalty",
-                entry.penalty(), entry::penalty, entry::penalty);
+        Option<String> block = textOption(COLUMN_BLOCK, entry.block(), entry::block, entry::block);
+        Option<String> radius = textOption(COLUMN_RADIUS, entry.radius(), entry::radius, entry::radius);
+        Option<String> penalty = textOption(COLUMN_PENALTY, entry.penalty(), entry::penalty, entry::penalty);
         ButtonOption remove = removeButton(() -> entries.remove(entry), screenBuilder);
-        return RowOption.create(Row.of(block, radius, penalty, remove), RESTART);
+        return RowOption.create(Row.of(Row.wide(block), Row.narrow(radius), Row.narrow(penalty), Row.fixed(remove)), RESTART);
     }
 
     private static ButtonOption removeButton(Runnable remove, Supplier<Screen> screenBuilder) {
@@ -247,10 +261,10 @@ public final class ClientConfigScreen {
         Minecraft.getInstance().setScreen(screenBuilder.get());
     }
 
-    private static Option<String> textOption(String nameKey, String initial, Supplier<String> getter, Consumer<String> setter) {
+    private static Option<String> textOption(String labelKey, String initial, Supplier<String> getter, Consumer<String> setter) {
         return Option.<String>createBuilder()
-                .name(Component.translatable(nameKey))
-                .description(OptionDescription.EMPTY)
+                .name(Component.empty())
+                .description(OptionDescription.of(Component.translatable(labelKey)))
                 .binding(initial, getter, setter)
                 .controller(StringControllerBuilder::create)
                 .build();

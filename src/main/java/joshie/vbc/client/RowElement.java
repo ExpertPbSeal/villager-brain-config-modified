@@ -1,23 +1,28 @@
 package joshie.vbc.client;
 
+import dev.isxander.yacl3.api.LabelOption;
 import dev.isxander.yacl3.api.utils.Dimension;
 import dev.isxander.yacl3.gui.AbstractWidget;
+import dev.isxander.yacl3.gui.YACLScreen;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 
 import java.util.List;
+import java.util.Locale;
 
 
 public final class RowElement extends AbstractWidget {
     private static final int ACTION_WIDTH = 20;
 
+    private final Row row;
     private final List<AbstractWidget> parts;
-    private final boolean action;
 
-    RowElement(List<AbstractWidget> parts, boolean action, Dimension<Integer> dim) {
+    RowElement(Row row, YACLScreen screen, Dimension<Integer> dim) {
         super(dim);
-        this.parts = parts;
-        this.action = action;
+        this.row = row;
+        this.parts = row.slots().stream()
+                .map(slot -> slot.option().controller().provideWidget(screen, dim))
+                .toList();
         setDimension(dim);
     }
 
@@ -30,17 +35,40 @@ public final class RowElement extends AbstractWidget {
 
     @Override
     public void setDimension(Dimension<Integer> dim) {
-        int fields = action ? parts.size() - 1 : parts.size();
-        int available = dim.width() - (action ? ACTION_WIDTH : 0);
-        int base = fields == 0 ? 0 : available / fields;
-        int x = dim.x();
-        for (int i = 0; i < fields; i++) {
-            int width = i == fields - 1 ? available - base * (fields - 1) : base;
-            parts.get(i).setDimension(Dimension.ofInt(x, dim.y(), width, dim.height()));
-            x += width;
+        int shares = 0;
+        int fixed = 0;
+        for (Row.Slot slot : row.slots()) {
+            if (slot.shares() == 0) {
+                fixed += ACTION_WIDTH;
+            } else {
+                shares += slot.shares();
+            }
         }
-        if (action) {
-            parts.get(parts.size() - 1).setDimension(Dimension.ofInt(x, dim.y(), ACTION_WIDTH, dim.height()));
+        int available = dim.width() - fixed;
+        int usedShares = 0;
+        int usedWidth = 0;
+        int x = dim.x();
+        for (int i = 0; i < parts.size(); i++) {
+            Row.Slot slot = row.slots().get(i);
+            int column;
+            if (slot.shares() == 0) {
+                column = ACTION_WIDTH;
+            } else {
+                usedShares += slot.shares();
+                column = usedShares == shares ? available - usedWidth : available * slot.shares() / shares;
+                usedWidth += column;
+            }
+            int left = x;
+            int width = column;
+            int y = dim.y();
+            if (slot.option() instanceof LabelOption) {
+                int text = textRenderer.width(slot.option().controller().formatValue());
+                width = text + 8;
+                left = x + column - text - 9;
+                y = dim.y() + 3;
+            }
+            parts.get(i).setDimension(Dimension.ofInt(left, y, width, dim.height()));
+            x += column;
         }
         super.setDimension(dim);
     }
@@ -95,8 +123,12 @@ public final class RowElement extends AbstractWidget {
 
     @Override
     public boolean matchesSearch(String query) {
-        for (AbstractWidget part : parts) {
-            if (part.matchesSearch(query)) {
+        String lower = query.toLowerCase(Locale.ROOT);
+        for (Row.Slot slot : row.slots()) {
+            if (slot.shares() == 0 || slot.option() instanceof LabelOption) {
+                continue;
+            }
+            if (slot.option().controller().formatValue().getString().toLowerCase(Locale.ROOT).contains(lower)) {
                 return true;
             }
         }
