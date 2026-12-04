@@ -136,6 +136,7 @@ public class ConfigManager {
     private static void generateDefaultConfig() {
         // Keys are sorted, tags first because '#' sorts before 'm'. 'default' stays last, it is the fallback.
         CONFIG.walkOnBlockPenalties.put("#c:villager_job_sites", 32.0);
+        CONFIG.walkOnBlockPenalties.put("#minecraft:campfires", -1.0);
         CONFIG.walkOnBlockPenalties.put("#minecraft:leaves", 32.0);
         CONFIG.walkOnBlockPenalties.put("#minecraft:planks", 0.0);
         CONFIG.walkOnBlockPenalties.put("#minecraft:slabs", 0.0);
@@ -161,6 +162,7 @@ public class ConfigManager {
 
         CONFIG.walkThroughBlockPenalties.put("#c:grass", 4.0);
         CONFIG.walkThroughBlockPenalties.put("#c:tall_grass", 8.0);
+        CONFIG.walkThroughBlockPenalties.put("#minecraft:campfires", -1.0);
         CONFIG.walkThroughBlockPenalties.put("#minecraft:trapdoors", 32.0);
         CONFIG.walkThroughBlockPenalties.put("#minecraft:wool_carpets", 0.0);
         CONFIG.walkThroughBlockPenalties.put("minecraft:cobweb", 20.0);
