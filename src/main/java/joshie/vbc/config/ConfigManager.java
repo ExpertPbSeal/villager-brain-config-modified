@@ -142,6 +142,7 @@ public class ConfigManager {
         CONFIG.walkOnBlockPenalties.put("#minecraft:slabs", 0.0);
         CONFIG.walkOnBlockPenalties.put("#minecraft:stairs", 0.0);
         CONFIG.walkOnBlockPenalties.put("#minecraft:trapdoors", 64.0);
+        CONFIG.walkOnBlockPenalties.put("#minecraft:walls", -1.0);
         CONFIG.walkOnBlockPenalties.put("#minecraft:wool", 0.0);
         CONFIG.walkOnBlockPenalties.put("minecraft:coarse_dirt", 0.0);
         CONFIG.walkOnBlockPenalties.put("minecraft:cobblestone", 4.0);
@@ -177,14 +178,14 @@ public class ConfigManager {
         CONFIG.idleWalkTargetInterval = 1200;
         CONFIG.idleIntervalCoversLookTarget = false;
 
-        CONFIG.avoids.add(new AvoidEntry("minecraft:cactus", 2, -1.0));
-        CONFIG.avoids.add(new AvoidEntry("minecraft:fire", 3, -1.0));
-        CONFIG.avoids.add(new AvoidEntry("minecraft:lava", 3, -1.0));
-        CONFIG.avoids.add(new AvoidEntry("minecraft:magma_block", 2, -1.0));
-        CONFIG.avoids.add(new AvoidEntry("minecraft:powder_snow", 2, -1.0));
-        CONFIG.avoids.add(new AvoidEntry("minecraft:soul_fire", 3, -1.0));
-        CONFIG.avoids.add(new AvoidEntry("minecraft:sweet_berry_bush", 2, -1.0));
-        CONFIG.avoids.add(new AvoidEntry("minecraft:wither_rose", 3, -1.0));
+        CONFIG.avoids.add(new AvoidEntry("minecraft:cactus", 2, 64.0));
+        CONFIG.avoids.add(new AvoidEntry("minecraft:fire", 2, 64.0));
+        CONFIG.avoids.add(new AvoidEntry("minecraft:lava", 3, 64.0));
+        CONFIG.avoids.add(new AvoidEntry("minecraft:magma_block", 2, 64.0));
+        CONFIG.avoids.add(new AvoidEntry("minecraft:powder_snow", 2, 64.0));
+        CONFIG.avoids.add(new AvoidEntry("minecraft:soul_fire", 3, 64.0));
+        CONFIG.avoids.add(new AvoidEntry("minecraft:sweet_berry_bush", 2, 64.0));
+        CONFIG.avoids.add(new AvoidEntry("minecraft:wither_rose", 3, 64.0));
 
         ModConfig armorerConfig = new ModConfig();
         armorerConfig.walkOnBlockPenalties.put("#minecraft:anvil", 0.0);
@@ -205,6 +206,7 @@ public class ConfigManager {
         armorerConfig.walkThroughBlockPenalties.put("#c:tall_grass", 12.0);
         armorerConfig.walkThroughBlockPenalties.put("minecraft:large_fern", 12.0);
         armorerConfig.avoids.add(new AvoidEntry("minecraft:water", 3, 16.0));
+        armorerConfig.avoids.add(new AvoidEntry("minecraft:lava", 1, 2.0));
         CONFIG.professions.put("minecraft:armorer", armorerConfig);
 
         ModConfig butcherConfig = new ModConfig();
@@ -378,6 +380,7 @@ public class ConfigManager {
         toolsmithConfig.walkThroughBlockPenalties.put("#c:tall_grass", 10.0);
         toolsmithConfig.walkThroughBlockPenalties.put("minecraft:large_fern", 10.0);
         toolsmithConfig.avoids.add(new AvoidEntry("minecraft:water", 3, 16.0));
+        toolsmithConfig.avoids.add(new AvoidEntry("minecraft:lava", 1, 2.0));
         CONFIG.professions.put("minecraft:toolsmith", toolsmithConfig);
 
         ModConfig weaponsmithConfig = new ModConfig();
@@ -391,6 +394,7 @@ public class ConfigManager {
         weaponsmithConfig.walkThroughBlockPenalties.put("#c:tall_grass", 10.0);
         weaponsmithConfig.walkThroughBlockPenalties.put("minecraft:large_fern", 10.0);
         weaponsmithConfig.avoids.add(new AvoidEntry("minecraft:water", 3, 16.0));
+        weaponsmithConfig.avoids.add(new AvoidEntry("minecraft:lava", 1, 2.0));
         CONFIG.professions.put("minecraft:weaponsmith", weaponsmithConfig);
     }
 
